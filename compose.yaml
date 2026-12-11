@@ -1,0 +1,27 @@
+services:
+  frontend:
+    build: .
+    container_name: frontend
+    ports:
+      - "3002:3000"
+    depends_on:
+      - database
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+
+  database:
+    image: postgres:17
+    container_name: platforma-postgres
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=platforma
+    ports:
+      - "5432:5432"
+    volumes:
+      - platforma_pgdata:/var/lib/postgresql/data
+
+volumes:
+  platforma_pgdata:
