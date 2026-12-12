@@ -4,7 +4,17 @@
 // Zajednicka logika za proveru odgovora. Koriste je i klijent (povratna informacija
 // posle svakog pitanja) i server (konacni procenat koji se cuva u level_results).
 
+
+
 export type QuestionType = "fill" | "match" | "audio" | "pronounce";
+
+
+const NUM_WORDS: Record<string,string> = { "0":"zero","1":"one","2":"two","3":"three",
+  "4":"four","5":"five","6":"six","7":"seven","8":"eight","9":"nine","10":"ten",
+  "11":"eleven","12":"twelve" };
+
+
+
 
 export type Pair = { left: string; right: string };
 
@@ -34,8 +44,15 @@ export function normalize(value: string): string {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/đ/g, "d")
+    .replace(/[’']/g, "")
+    .replace(/\b(\d{1,2}):00\b/g, "$1 oclock")
+    .replace(/\b(\d{1,2}):(\d{2})\b/g, "$1 $2")
+    .replace(/o\s*clock/g, "oclock")
     .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\s+/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => NUM_WORDS[w] ?? w)
+    .join(" ")
     .trim();
 }
 
