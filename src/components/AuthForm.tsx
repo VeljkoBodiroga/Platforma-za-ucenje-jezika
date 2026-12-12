@@ -58,7 +58,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
 
             router.refresh();
             await refresh();
-            router.push("/");
+            window.location.href = "/lessons";
         } catch {
             setErr("Greška u komunikaciji sa serverom.");
         } finally {

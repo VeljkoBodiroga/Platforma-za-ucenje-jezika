@@ -12,10 +12,170 @@ import {
   words,
 } from "./schema";
 
+type Lekcija = {
+  title: string;
+  description: string;
+  level: string;
+  words: [string, string][];
+  questions: { text: string; correctAnswer: string; options: string[] }[];
+};
+
+const engleskiSadrzaj: Lekcija[] = [
+  {
+    title: "Pozdravi i predstavljanje",
+    description: "Osnovni pozdravi i kako se predstaviti.",
+    level: "beginner",
+    words: [
+      ["hello", "zdravo"],
+      ["good morning", "dobro jutro"],
+      ["my name is", "moje ime je"],
+      ["nice to meet you", "drago mi je"],
+    ],
+    questions: [
+      { text: "Sta znaci 'hello'?", correctAnswer: "zdravo", options: ["zdravo", "dovidjenja", "hvala", "molim"] },
+      { text: "Kako se kaze 'dobro jutro'?", correctAnswer: "good morning", options: ["good night", "good morning", "good luck", "good bye"] },
+    ],
+  },
+  {
+    title: "U kaficu",
+    description: "Narucivanje pica i osnovni izrazi u kaficu.",
+    level: "beginner",
+    words: [
+      ["coffee", "kafa"],
+      ["water", "voda"],
+      ["the bill", "racun"],
+      ["menu", "meni"],
+    ],
+    questions: [
+      { text: "Sta znaci 'coffee'?", correctAnswer: "kafa", options: ["voda", "sok", "kafa", "caj"] },
+      { text: "Kako se kaze 'racun'?", correctAnswer: "the bill", options: ["the menu", "the bill", "the table", "the order"] },
+    ],
+  },
+  {
+    title: "Brojevi 1-10",
+    description: "Brojevi i kako se koriste u svakodnevnom govoru.",
+    level: "beginner",
+    words: [
+      ["one", "jedan"],
+      ["three", "tri"],
+      ["seven", "sedam"],
+      ["ten", "deset"],
+    ],
+    questions: [
+      { text: "Sta znaci 'seven'?", correctAnswer: "sedam", options: ["sest", "sedam", "osam", "devet"] },
+      { text: "Kako se kaze 'deset'?", correctAnswer: "ten", options: ["two", "five", "ten", "twelve"] },
+    ],
+  },
+  {
+    title: "Dani i vreme",
+    description: "Dani u nedelji i osnovni izrazi za vreme.",
+    level: "beginner",
+    words: [
+      ["Monday", "ponedeljak"],
+      ["Friday", "petak"],
+      ["today", "danas"],
+      ["tomorrow", "sutra"],
+    ],
+    questions: [
+      { text: "Sta znaci 'Friday'?", correctAnswer: "petak", options: ["cetvrtak", "petak", "subota", "nedelja"] },
+      { text: "Kako se kaze 'sutra'?", correctAnswer: "tomorrow", options: ["today", "yesterday", "tomorrow", "tonight"] },
+    ],
+  },
+  {
+    title: "Porodica",
+    description: "Clanovi porodice i kako predstaviti svoju familiju.",
+    level: "beginner",
+    words: [
+      ["mother", "majka"],
+      ["father", "otac"],
+      ["sister", "sestra"],
+      ["brother", "brat"],
+    ],
+    questions: [
+      { text: "Sta znaci 'sister'?", correctAnswer: "sestra", options: ["majka", "sestra", "cerka", "tetka"] },
+      { text: "Kako se kaze 'otac'?", correctAnswer: "father", options: ["brother", "father", "uncle", "son"] },
+    ],
+  },
+  {
+    title: "Putovanje i grad",
+    description: "Reci koje trebaju na putovanju i u gradu.",
+    level: "beginner",
+    words: [
+      ["airport", "aerodrom"],
+      ["train station", "zeleznicka stanica"],
+      ["ticket", "karta"],
+      ["hotel", "hotel"],
+    ],
+    questions: [
+      { text: "Sta znaci 'ticket'?", correctAnswer: "karta", options: ["karta", "kofer", "pasos", "adresa"] },
+      { text: "Kako se kaze 'aerodrom'?", correctAnswer: "airport", options: ["station", "airport", "harbour", "garage"] },
+    ],
+  },
+];
+
+const nemackiSadrzaj: Lekcija[] = [
+  {
+    title: "Begrussungen",
+    description: "Osnovni pozdravi na nemackom.",
+    level: "beginner",
+    words: [
+      ["hallo", "zdravo"],
+      ["guten tag", "dobar dan"],
+      ["tschus", "cao"],
+      ["danke", "hvala"],
+    ],
+    questions: [
+      { text: "Sta znaci 'hallo'?", correctAnswer: "zdravo", options: ["zdravo", "hvala", "izvini", "laku noc"] },
+      { text: "Kako se kaze 'hvala'?", correctAnswer: "danke", options: ["bitte", "danke", "hallo", "tschus"] },
+    ],
+  },
+];
+
+async function ubaciLekcije(languageId: string, authorId: string, sadrzaj: Lekcija[]) {
+  const idjevi: string[] = [];
+
+  for (const l of sadrzaj) {
+    const [lekcija] = await db
+      .insert(lessons)
+      .values({
+        languageId,
+        authorId,
+        title: l.title,
+        description: l.description,
+        level: l.level,
+      })
+      .returning();
+
+    idjevi.push(lekcija.id);
+
+    const reci = await db
+      .insert(words)
+      .values(
+        l.words.map(([term, translation]) => ({
+          lessonId: lekcija.id,
+          term,
+          translation,
+        })),
+      )
+      .returning();
+
+    await db.insert(questions).values(
+      l.questions.map((q, i) => ({
+        lessonId: lekcija.id,
+        wordId: reci[Math.min(i, reci.length - 1)].id,
+        text: q.text,
+        correctAnswer: q.correctAnswer,
+        options: q.options,
+      })),
+    );
+  }
+
+  return idjevi;
+}
+
 async function main() {
   console.log("Brisem postojece podatke...");
 
-  // redosled je vazan zbog stranih kljuceva
   await db.delete(wordProgress);
   await db.delete(attempts);
   await db.delete(progress);
@@ -55,117 +215,27 @@ async function main() {
     ])
     .returning();
 
-  console.log("Ubacujem lekcije...");
-  const [lekcija1, lekcija2, lekcija3] = await db
-    .insert(lessons)
-    .values([
-      {
-        languageId: engleski.id,
-        authorId: admin.id,
-        title: "Pozdravi i predstavljanje",
-        description: "Osnovni pozdravi i kako se predstaviti na engleskom.",
-        level: "beginner",
-      },
-      {
-        languageId: engleski.id,
-        authorId: admin.id,
-        title: "U kaficu",
-        description: "Narucivanje pica i osnovni izrazi u kaficu.",
-        level: "beginner",
-      },
-      {
-        languageId: nemacki.id,
-        authorId: admin.id,
-        title: "Begrussungen",
-        description: "Osnovni pozdravi na nemackom.",
-        level: "beginner",
-      },
-    ])
-    .returning();
+  console.log("Ubacujem engleske lekcije...");
+  const engleske = await ubaciLekcije(engleski.id, admin.id, engleskiSadrzaj);
 
-  console.log("Ubacujem reci...");
-  const reci1 = await db
-    .insert(words)
-    .values([
-      { lessonId: lekcija1.id, term: "hello", translation: "zdravo", audioUrl: "/audio/hello.mp3" },
-      { lessonId: lekcija1.id, term: "good morning", translation: "dobro jutro", audioUrl: "/audio/good-morning.mp3" },
-      { lessonId: lekcija1.id, term: "my name is", translation: "moje ime je", audioUrl: "/audio/my-name-is.mp3" },
-      { lessonId: lekcija1.id, term: "nice to meet you", translation: "drago mi je", audioUrl: "/audio/nice-to-meet-you.mp3" },
-    ])
-    .returning();
-
-  const reci2 = await db
-    .insert(words)
-    .values([
-      { lessonId: lekcija2.id, term: "coffee", translation: "kafa", audioUrl: "/audio/coffee.mp3" },
-      { lessonId: lekcija2.id, term: "water", translation: "voda", audioUrl: "/audio/water.mp3" },
-      { lessonId: lekcija2.id, term: "the bill", translation: "racun", audioUrl: "/audio/the-bill.mp3" },
-    ])
-    .returning();
-
-  const reci3 = await db
-    .insert(words)
-    .values([
-      { lessonId: lekcija3.id, term: "hallo", translation: "zdravo", audioUrl: "/audio/hallo.mp3" },
-      { lessonId: lekcija3.id, term: "guten tag", translation: "dobar dan", audioUrl: "/audio/guten-tag.mp3" },
-      { lessonId: lekcija3.id, term: "tschus", translation: "cao", audioUrl: "/audio/tschus.mp3" },
-    ])
-    .returning();
-
-  console.log("Ubacujem pitanja...");
-  await db.insert(questions).values([
-    {
-      lessonId: lekcija1.id,
-      wordId: reci1[0].id,
-      text: "Sta znaci 'hello'?",
-      correctAnswer: "zdravo",
-      options: ["zdravo", "dovidjenja", "hvala", "molim"],
-    },
-    {
-      lessonId: lekcija1.id,
-      wordId: reci1[1].id,
-      text: "Kako se kaze 'dobro jutro'?",
-      correctAnswer: "good morning",
-      options: ["good night", "good morning", "good luck", "good bye"],
-    },
-    {
-      lessonId: lekcija2.id,
-      wordId: reci2[0].id,
-      text: "Sta znaci 'coffee'?",
-      correctAnswer: "kafa",
-      options: ["voda", "sok", "kafa", "caj"],
-    },
-    {
-      lessonId: lekcija2.id,
-      wordId: reci2[2].id,
-      text: "Kako se kaze 'racun'?",
-      correctAnswer: "the bill",
-      options: ["the menu", "the bill", "the table", "the order"],
-    },
-    {
-      lessonId: lekcija3.id,
-      wordId: reci3[0].id,
-      text: "Sta znaci 'hallo'?",
-      correctAnswer: "zdravo",
-      options: ["zdravo", "hvala", "izvini", "laku noc"],
-    },
-  ]);
+  console.log("Ubacujem nemacke lekcije...");
+  await ubaciLekcije(nemacki.id, admin.id, nemackiSadrzaj);
 
   console.log("Ubacujem napredak i pokusaje ucenika...");
   await db.insert(progress).values([
-    { userId: ucenik.id, lessonId: lekcija1.id, completed: true, bestScore: 85 },
-  ]);
-
-  await db.insert(wordProgress).values([
-    { userId: ucenik.id, wordId: reci1[0].id, known: true },
-    { userId: ucenik.id, wordId: reci1[1].id, known: true },
-    { userId: ucenik.id, wordId: reci1[2].id, known: false },
+    { userId: ucenik.id, lessonId: engleske[0], completed: true, bestScore: 85 },
   ]);
 
   await db.insert(attempts).values([
-    { userId: ucenik.id, lessonId: lekcija1.id, type: "quiz", score: 85 },
-    { userId: ucenik.id, lessonId: lekcija1.id, wordId: reci1[0].id, type: "pronunciation", score: 70, recognizedText: "helo" },
+    { userId: ucenik.id, lessonId: engleske[0], type: "quiz", score: 85 },
   ]);
+
+  const prveReci = await db.select().from(words).limit(2);
+  if (prveReci.length) {
+    await db.insert(wordProgress).values(
+      prveReci.map((r) => ({ userId: ucenik.id, wordId: r.id, known: true })),
+    );
+  }
 
   console.log("Gotovo.");
   console.log("Author:  admin@platforma.rs / admin123");
