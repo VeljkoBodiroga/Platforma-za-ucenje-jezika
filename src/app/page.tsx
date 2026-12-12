@@ -1,35 +1,108 @@
+// ============================================================
+// PUTANJA U PROJEKTU: src/app/lessons/page.tsx
+// ============================================================
 import Link from "next/link";
+import { asc, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { languages, lessons, progress } from "@/db/schema";
+import { getSessionUser } from "@/lib/session";
 
-export default function Home() {
+// jezik koji je trenutno otvoren; ostali se prikazuju kao "Uskoro"
+const DOSTUPAN_JEZIK = "en";
+
+export default async function LekcijePage() {
+  const user = await getSessionUser();
+
+  const jezici = await db.select().from(languages);
+
+  const sveLekcije = await db
+    .select({
+      id: lessons.id,
+      title: lessons.title,
+      description: lessons.description,
+      level: lessons.level,
+      languageId: lessons.languageId,
+      createdAt: lessons.createdAt,
+    })
+    .from(lessons)
+    .orderBy(asc(lessons.createdAt));
+
+  const zavrsene = user
+    ? await db
+        .select({ lessonId: progress.lessonId, completed: progress.completed })
+        .from(progress)
+        .where(eq(progress.userId, user.id))
+    : [];
+
+  const jeZavrsena = (lessonId: string) =>
+    zavrsene.some((item) => item.lessonId === lessonId && item.completed);
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#EEF2FF] via-[#F8FAFF] to-[#FFF7ED] px-6 py-16 font-sans">
-      <main className="flex w-full max-w-2xl flex-col items-center gap-10 text-center">
-        <div className="flex flex-col items-center gap-6">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-600 text-2xl font-bold text-white shadow-lg shadow-indigo-600/25">
-            Aa
-          </div>
-          <div className="flex flex-col gap-3">
-            <h1 className="text-4xl font-bold tracking-tight text-slate-900">
-              Platforma za učenje jezika
-            </h1>
-            <p className="max-w-md text-lg text-slate-600">
-              Uči reči kroz kratke lekcije, kvizove i vežbu izgovora.
-            </p>
-          </div>
-        </div>
+    <main className="mx-auto max-w-3xl p-6">
+      <h1 className="mb-1 text-3xl font-extrabold text-slate-900">Lekcije</h1>
+      <p className="mb-8 text-sm text-slate-500">
+        Svaka lekcija ima 5 nivoa. Za sledeći nivo treba 75% tačnih odgovora, a nova
+        lekcija se otključava kad završiš prethodnu.
+      </p>
 
-        <div className="flex w-full max-w-sm flex-col gap-3">
-          <Link href="/lessons" className="flex h-12 w-full items-center justify-center rounded-full bg-indigo-600 px-5 text-base font-semibold text-white shadow-lg shadow-indigo-600/25 transition-colors hover:bg-indigo-500">
-            Pregled lekcija
-          </Link>
-          <Link href="/login" className="flex h-12 w-full items-center justify-center rounded-full border border-indigo-200 bg-white px-5 text-base font-semibold text-indigo-700 transition-colors hover:bg-indigo-50">
-            Prijava
-          </Link>
-          <Link href="/register" className="flex h-12 w-full items-center justify-center rounded-full border border-indigo-200 bg-white px-5 text-base font-semibold text-indigo-700 transition-colors hover:bg-indigo-50">
-            Registracija
-          </Link>
-        </div>
-      </main>
-    </div>
+      {jezici.map((jezik) => {
+        const lekcije = sveLekcije.filter((item) => item.languageId === jezik.id);
+        const jezikZakljucan = jezik.code !== DOSTUPAN_JEZIK;
+
+        return (
+          <section key={jezik.id} className="mb-10">
+            <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-800">
+              {jezik.name}
+              {jezikZakljucan && (
+                <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600">
+                  Uskoro
+                </span>
+              )}
+            </h2>
+
+            <ul className="space-y-3">
+              {lekcije.map((lekcija, index) => {
+                const prethodna = lekcije[index - 1];
+                const lekcijaZakljucana =
+                  jezikZakljucan || (index > 0 && !jeZavrsena(prethodna.id));
+                const zavrsena = jeZavrsena(lekcija.id);
+
+                return (
+                  <li
+                    key={lekcija.id}
+                    className={
+                      lekcijaZakljucana
+                        ? "rounded-2xl border-2 border-slate-200 bg-slate-50 p-4 opacity-70"
+                        : "rounded-2xl border-2 border-red-100 bg-white p-4 shadow-sm"
+                    }
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        {lekcijaZakljucana ? (
+                          <span className="font-bold text-slate-500">{lekcija.title}</span>
+                        ) : (
+                          <Link
+                            href={`/lessons/${lekcija.id}`}
+                            className="font-bold text-red-600 hover:text-red-700"
+                          >
+                            {lekcija.title}
+                          </Link>
+                        )}
+                        <p className="text-sm text-slate-500">{lekcija.level}</p>
+                        <p className="mt-1 text-sm text-slate-600">{lekcija.description}</p>
+                      </div>
+
+                      <span className="shrink-0 text-2xl" aria-hidden>
+                        {zavrsena ? "✅" : lekcijaZakljucana ? "🔒" : "▶️"}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+    </main>
   );
 }

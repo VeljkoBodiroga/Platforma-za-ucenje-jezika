@@ -20,6 +20,14 @@ export const roleEnum = pgEnum("role", ["learner", "author"]);
 // Tip pokusaja: kviz ili vezba izgovora.
 export const attemptTypeEnum = pgEnum("attempt_type", ["quiz", "pronunciation"]);
 
+// Tip pitanja u nivou: dopunjavanje, povezivanje, audio, izgovor.
+export const questionTypeEnum = pgEnum("question_type", [
+  "fill",
+  "match",
+  "audio",
+  "pronounce",
+]);
+
 /* ---------- languages ---------- */
 
 export const languages = pgTable("languages", {
@@ -66,6 +74,26 @@ export const lessons = pgTable(
   ],
 );
 
+/* ---------- levels ---------- */
+// Svaka lekcija ima 5 nivoa, svaki nivo 10 pitanja.
+
+export const levels = pgTable(
+  "levels",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    lessonId: uuid("lesson_id")
+      .notNull()
+      .references(() => lessons.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    title: varchar("title", { length: 80 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("levels_lesson_position_uq").on(t.lessonId, t.position),
+    index("levels_lesson_idx").on(t.lessonId),
+  ],
+);
+
 /* ---------- words ---------- */
 
 export const words = pgTable(
@@ -91,13 +119,19 @@ export const questions = pgTable(
     lessonId: uuid("lesson_id")
       .notNull()
       .references(() => lessons.id, { onDelete: "cascade" }),
+    levelId: uuid("level_id").references(() => levels.id, { onDelete: "cascade" }),
     wordId: uuid("word_id").references(() => words.id, { onDelete: "set null" }),
+    type: questionTypeEnum("type").notNull().default("fill"),
     text: text("text").notNull(),
     correctAnswer: varchar("correct_answer", { length: 160 }).notNull(),
     options: jsonb("options").$type<string[]>().notNull().default([]),
+    // zavisi od tipa: parovi za povezivanje, recenica i delovi za audio
+    data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
+    position: integer("position").notNull().default(0),
   },
   (t) => [
     index("questions_lesson_idx").on(t.lessonId),
+    index("questions_level_idx").on(t.levelId),
     index("questions_word_idx").on(t.wordId),
   ],
 );
@@ -119,13 +153,35 @@ export const attempts = pgTable(
     wordId: uuid("word_id").references(() => words.id, { onDelete: "set null" }),
     type: attemptTypeEnum("type").notNull(),
     score: integer("score").notNull().default(0),
-    // sta je prepoznato iz govora (F5) - samo kod pronunciation
+
     recognizedText: text("recognized_text"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     index("attempts_user_idx").on(t.userId),
     index("attempts_lesson_idx").on(t.lessonId),
+  ],
+);
+
+/* ---------- level results ---------- */
+// Najbolji procenat po nivou; cuva se samo bolji rezultat.
+
+export const levelResults = pgTable(
+  "level_results",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    levelId: uuid("level_id")
+      .notNull()
+      .references(() => levels.id, { onDelete: "cascade" }),
+    bestScore: integer("best_score").notNull().default(0),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("level_results_user_level_uq").on(t.userId, t.levelId),
+    index("level_results_user_idx").on(t.userId),
   ],
 );
 
@@ -178,6 +234,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   attempts: many(attempts),
   progress: many(progress),
   wordProgress: many(wordProgress),
+  levelResults: many(levelResults),
 }));
 
 export const languagesRelations = relations(languages, ({ many }) => ({
@@ -196,8 +253,18 @@ export const lessonsRelations = relations(lessons, ({ one, many }) => ({
   }),
   words: many(words),
   questions: many(questions),
+  levels: many(levels),
   attempts: many(attempts),
   progress: many(progress),
+}));
+
+export const levelsRelations = relations(levels, ({ one, many }) => ({
+  lesson: one(lessons, {
+    fields: [levels.lessonId],
+    references: [lessons.id],
+  }),
+  questions: many(questions),
+  results: many(levelResults),
 }));
 
 export const wordsRelations = relations(words, ({ one, many }) => ({
@@ -214,6 +281,10 @@ export const questionsRelations = relations(questions, ({ one }) => ({
   lesson: one(lessons, {
     fields: [questions.lessonId],
     references: [lessons.id],
+  }),
+  level: one(levels, {
+    fields: [questions.levelId],
+    references: [levels.id],
   }),
   word: one(words, {
     fields: [questions.wordId],
@@ -233,6 +304,17 @@ export const attemptsRelations = relations(attempts, ({ one }) => ({
   word: one(words, {
     fields: [attempts.wordId],
     references: [words.id],
+  }),
+}));
+
+export const levelResultsRelations = relations(levelResults, ({ one }) => ({
+  user: one(users, {
+    fields: [levelResults.userId],
+    references: [users.id],
+  }),
+  level: one(levels, {
+    fields: [levelResults.levelId],
+    references: [levels.id],
   }),
 }));
 
@@ -257,22 +339,3 @@ export const wordProgressRelations = relations(wordProgress, ({ one }) => ({
     references: [words.id],
   }),
 }));
-
-/* ---------- tipovi za TypeScript ---------- */
-
-export type User = typeof users.$inferSelect;
-export type NewUser = typeof users.$inferInsert;
-export type Language = typeof languages.$inferSelect;
-export type NewLanguage = typeof languages.$inferInsert;
-export type Lesson = typeof lessons.$inferSelect;
-export type NewLesson = typeof lessons.$inferInsert;
-export type Word = typeof words.$inferSelect;
-export type NewWord = typeof words.$inferInsert;
-export type Question = typeof questions.$inferSelect;
-export type NewQuestion = typeof questions.$inferInsert;
-export type Attempt = typeof attempts.$inferSelect;
-export type NewAttempt = typeof attempts.$inferInsert;
-export type Progress = typeof progress.$inferSelect;
-export type NewProgress = typeof progress.$inferInsert;
-export type WordProgress = typeof wordProgress.$inferSelect;
-export type NewWordProgress = typeof wordProgress.$inferInsert;
