@@ -6,6 +6,9 @@ services:
       - "3002:3000"
     depends_on:
       - database
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@database:5432/platforma
+      - JWT_SECRET=platforma-tajna-promeni-me
     volumes:
       - .:/app
       - /app/node_modules
