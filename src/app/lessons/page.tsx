@@ -42,7 +42,9 @@ export default async function LekcijePage() {
         Svaka lekcija ima 5 nivoa. Za sledeći nivo treba 75% tačnih odgovora, a nova
         lekcija se otključava kad završiš prethodnu.
       </p>
-
+      <Link href="/results" className="mb-8 inline-block rounded-2xl border-2 border-red-600 bg-white px-5 py-2 text-sm font-extrabold text-red-600">
+      📊 Moji rezultati
+      </Link>
       {jezici.map((jezik) => {
         const lekcije = sveLekcije.filter((item) => item.languageId === jezik.id);
         const jezikZakljucan = jezik.code !== DOSTUPAN_JEZIK;
