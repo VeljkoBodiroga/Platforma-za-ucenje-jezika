@@ -1,6 +1,10 @@
 // ============================================================
 // PUTANJA U PROJEKTU: src/app/api/levels/[id]/submit/route.ts
 // ============================================================
+
+//istrazi SOLID principe 
+// istrazi grupisanje sql zahteva u transakcije 
+
 import { NextResponse } from "next/server";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";

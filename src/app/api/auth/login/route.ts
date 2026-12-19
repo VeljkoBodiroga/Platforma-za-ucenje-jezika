@@ -12,6 +12,8 @@ type Body = {
 
 export async function POST(req: Request) {
     //pokupi podatke iz zahteva
+
+    //ne radis proveru inputa nema validacije
     const { email, password } = await req.json() as Body
 
     //validiraj podatke

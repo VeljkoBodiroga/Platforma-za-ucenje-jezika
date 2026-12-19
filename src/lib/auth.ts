@@ -6,7 +6,8 @@ const JWT_SECRET = process.env.JWT_SECRET!;
 if (!JWT_SECRET) {
     throw new Error("Missing JWT_SECRET in env")
 }
-
+//istrazi owasp jwt cheatsheet i cuvanje lozinki i refresher tokene
+// pobledaj rbac 
 //definisemo izgled tokena
 export type JwtUserClaims = {
     sub: string; //subject, najcesce id
