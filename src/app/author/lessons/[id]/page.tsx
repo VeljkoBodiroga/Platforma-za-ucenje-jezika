@@ -9,6 +9,7 @@ import { lessons, levels, questions } from "@/db/schema";
 import { getAuthor } from "@/lib/author";
 import { NemaPristupa } from "@/components/author/NemaPristupa";
 import { NoviNivoForma } from "@/components/author/NoviNivoForma";
+import { ObrisiLekcijuDugme, ObrisiNivoDugme } from "@/components/author/ObrisiDugme";
 import { BROJ_PITANJA } from "@/lib/pitanja";
 
 
@@ -29,11 +30,15 @@ export default async function AutorLekcijaPage({
       title: lessons.title,
       description: lessons.description,
       level: lessons.level,
+      authorId: lessons.authorId,
     })
     .from(lessons)
     .where(eq(lessons.id, id));
 
   if (!lekcija) notFound();
+
+  // brisanje vidi samo autor koji je napravio lekciju; server to i sam proverava
+  const jeVlasnik = lekcija.authorId === autor.id;
 
   const nivoi = await db
     .select({ id: levels.id, position: levels.position, title: levels.title })
@@ -91,9 +96,18 @@ export default async function AutorLekcijaPage({
                     {broj} od {BROJ_PITANJA} pitanja
                   </p>
                 </div>
-                <span className="text-2xl" aria-hidden>
-                  {popunjen ? "✅" : "✏️"}
-                </span>
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl" aria-hidden>
+                    {popunjen ? "✅" : "✏️"}
+                  </span>
+                  {jeVlasnik && (
+                    <ObrisiNivoDugme
+                      lekcijaId={lekcija.id}
+                       nivoId={nivo.id}
+                      nazivNivoa={nivo.title}
+                    />
+                  )}
+                </div>
               </li>
             );
           })}
@@ -102,6 +116,19 @@ export default async function AutorLekcijaPage({
 
       <h2 className="mt-8 mb-3 text-lg font-bold text-slate-800">Novi nivo</h2>
       <NoviNivoForma lekcijaId={lekcija.id} />
+
+      {jeVlasnik && (
+        <section className="mt-10 rounded-2xl border-2 border-red-200 bg-red-50 p-5">
+          <h2 className="text-lg font-bold text-red-800">Brisanje lekcije</h2>
+          <p className="mt-1 text-sm text-red-700">
+            Brišu se lekcija, svi njeni nivoi, pitanja, reči i rezultati učenika. Ovo ne može da
+            se poništi.
+          </p>
+          <div className="mt-3">
+            <ObrisiLekcijuDugme lekcijaId={lekcija.id} nazivLekcije={lekcija.title} />
+          </div>
+        </section>
+      )}
 
       <p className="mt-8 text-sm text-slate-500">
         <Link href="/lessons" className="font-semibold text-red-600">

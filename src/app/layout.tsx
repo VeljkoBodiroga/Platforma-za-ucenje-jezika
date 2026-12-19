@@ -29,7 +29,7 @@ export default function RootLayout({ children }: {children:ReactNode}) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{<AuthProvider>
+      <body className="min-h-full flex flex-col bg-gradient-to-b from-[#EEF2FF] via-[#F8FAFF] to-[#FFF7ED]">{<AuthProvider>
   <Header />
   {children}
 </AuthProvider>}</body>

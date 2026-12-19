@@ -13,7 +13,7 @@ export async function GET() {
     try {
         const claims = verifyAuthToken(token);
 
-        const [u] = await db.select({ id: users.id, name: users.name, email: users.email, createdAt: users.createdAt })
+        const [u] = await db.select({ id: users.id, name: users.name, email: users.email, role: users.role, createdAt: users.createdAt })
             .from(users)
             .where(eq(users.id, claims.sub))
 

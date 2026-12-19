@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import React, { createContext, useContext, useState, useMemo, useCallback, useEffect } from "react";
 
-export type User = { id: string; name: string; email: string; createdAt: string }
+export type User = { id: string; name: string; email: string; role: "learner" | "author"; createdAt: string }
 
 //tip za stanje (podatke) koje zelimo da delimo
 type AuthState = { status: "loading"; user: null }
