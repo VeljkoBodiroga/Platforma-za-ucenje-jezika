@@ -11,7 +11,7 @@ type Props = {
   disabled: boolean;
 };
 
-// Audio se pušta kroz govor pregledača (Web Speech API), pa nisu potrebni audio fajlovi.
+// audio kroz govor pregledača (Web Speech API)
 export function AudioQuestion({ question, value, onChange, disabled }: Props) {
   const sentence = question.data.sentence ?? question.correctAnswer;
   const tokens = useMemo(() => {
@@ -19,7 +19,6 @@ export function AudioQuestion({ question, value, onChange, disabled }: Props) {
     return sentence.split(" ");
   }, [question.data.tokens, sentence]);
 
-  // value je niz izabranih reci, cuvamo indekse da se ista rec moze ponoviti
   const used = Array.isArray(value) ? value : [];
   const [speaking, setSpeaking] = useState(false);
 

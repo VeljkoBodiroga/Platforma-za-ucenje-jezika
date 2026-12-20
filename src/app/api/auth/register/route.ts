@@ -12,34 +12,34 @@ type Body = {
 }
 
 export async function POST(req: Request) {
-    //pokupi podatke iz zahteva
+    //skupljamo podatke iz zahteva
     const { name, email, password } = await req.json() as Body
 
-    //validiraj podatke
+    //validiramo podatke
     if (!name || !email || !password) {
         return NextResponse.json({ error: "Nedostaju podaci" }, { status: 401 })
     }
 
-    //pronadji usera po mailu
+    
     const exists = await db.select().from(users).where(eq(users.email, email))
     if (exists.length) {
         return NextResponse.json({ error: "Email postoji u bazi" }, { status: 401 })
     }
 
-    //hesiraj lozniku
+   
     const passHash = await bcrypt.hash(password, 10)
 
-    //unesi korisnika u bazu
+    //unesimo korisnika u bazu
     const [u] = await db.insert(users).values({ name, email, passwordHash: passHash }).returning({ id: users.id, name: users.name, email: users.email })
 
-    //potpisi JWT
+    //potpisujemo JWT
     const token = signAuthToken({ sub: u.id, email: u.email, name: u.name })
     const res = NextResponse.json({ id: u.id, email: u.email, name: u.name })
 
-    //unesi ga u cookie
+    
     res.cookies.set(AUTH_COOKIE, token, cookieOpts())
 
-    //vrati odgovor
+
     return res;
 }
 

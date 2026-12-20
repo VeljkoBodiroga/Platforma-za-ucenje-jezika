@@ -1,9 +1,7 @@
-// ============================================================
-// PUTANJA U PROJEKTU: src/components/author/NemaPristupa.tsx
-// ============================================================
+
 import Link from "next/link";
 
-// Prikazuje se kad korisnik nije prijavljen ili nema rolu "author".
+// Prikazuje se kad korisnik nije prijavljen.
 export function NemaPristupa() {
   return (
     <main className="mx-auto max-w-2xl p-6">

@@ -1,6 +1,3 @@
-// ============================================================
-// PUTANJA U PROJEKTU: src/app/api/lessons/[id]/levels/route.ts
-// ============================================================
 import { NextResponse } from "next/server";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -8,8 +5,6 @@ import { levelResults, levels, lessons } from "@/db/schema";
 import { getSessionUser } from "@/lib/session";
 import { PASS_PERCENT } from "@/lib/quiz";
 
-// GET /api/lessons/[id]/levels
-// Vraca nivoe lekcije sa najboljim procentom i stanjem zakljucavanja.
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },

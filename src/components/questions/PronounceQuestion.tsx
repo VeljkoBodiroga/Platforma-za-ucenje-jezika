@@ -1,6 +1,3 @@
-// ============================================================
-// PUTANJA U PROJEKTU: src/components/questions/PronounceQuestion.tsx
-// ============================================================
 "use client";
 
 import { useEffect, useRef, useState } from "react";

@@ -1,9 +1,4 @@
-// ============================================================
-// PUTANJA U PROJEKTU: src/db/seed.ts
-// Pokretanje: npx tsx src/db/seed.ts
-// Jedna lekcija, pet nivoa, po 10 pitanja u svakom.
-// Ostale lekcije namerno ne postoje.
-// ============================================================
+
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { sql } from "drizzle-orm";

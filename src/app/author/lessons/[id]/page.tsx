@@ -1,6 +1,3 @@
-// ============================================================
-// PUTANJA U PROJEKTU: src/app/author/lessons/[id]/page.tsx
-// ============================================================
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq, sql } from "drizzle-orm";
@@ -37,7 +34,7 @@ export default async function AutorLekcijaPage({
 
   if (!lekcija) notFound();
 
-  // brisanje vidi samo autor koji je napravio lekciju; server to i sam proverava
+  // brisanje vidi samo autor
   const jeVlasnik = lekcija.authorId === autor.id;
 
   const nivoi = await db

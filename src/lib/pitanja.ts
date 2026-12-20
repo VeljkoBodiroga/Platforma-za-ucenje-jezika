@@ -1,16 +1,3 @@
-// ============================================================
-// PUTANJA U PROJEKTU: src/lib/pitanja.ts
-// ============================================================
-// Tipovi, provera i prevodjenje pitanja za autorovu formu.
-// Isti modul koriste i klijent (LevelBuilder) i server (author-actions),
-// pa ovde nema nicega sto dira bazu ili sesiju.
-//
-// Formati su isti kao u seed-nivoi.ts:
-//   fill      -> correctAnswer = tacan odgovor, options = 4 ponudjena odgovora, data = {}
-//   match     -> correctAnswer = "levo=desno|levo=desno", options = [], data = { pairs }
-//   audio     -> correctAnswer = recenica, options = [], data = { sentence, tokens }
-//   pronounce -> correctAnswer = recenica, options = [], data = { sentence }
-
 import type { QuestionType } from "@/lib/quiz";
 
 export const BROJ_DOPUNA = 3;
@@ -43,7 +30,6 @@ export type SvaPitanja = {
   pronounce: PitanjeForme[];
 };
 
-// Oblik koji ide u tabelu questions (bez lessonId, levelId i position).
 export type RedPitanja = {
   type: QuestionType;
   text: string;
@@ -52,7 +38,6 @@ export type RedPitanja = {
   data: Record<string, unknown>;
 };
 
-// Oblik reda iz baze, da izBaze() ne zavisi od drizzle tipova.
 export type PitanjeIzBaze = {
   type: QuestionType;
   text: string;
@@ -80,7 +65,7 @@ export function prazanNivo(): SvaPitanja {
   };
 }
 
-// Nasumicno mesanje reci za audio pitanje (kao u seed-u, da red nije resenje).
+
 export function pomesaj<T>(lista: T[]): T[] {
   const kopija = [...lista];
   for (let i = kopija.length - 1; i > 0; i -= 1) {
@@ -96,7 +81,7 @@ function reci(recenica: string): string[] {
   return recenica.split(/\s+/).filter(Boolean);
 }
 
-// Pretvara formu u redove za insert, u istom redosledu kao sto se prikazuju.
+
 export function napraviRedove(sva: SvaPitanja): RedPitanja[] {
   const redovi: RedPitanja[] = [];
 
@@ -149,7 +134,7 @@ export function napraviRedove(sva: SvaPitanja): RedPitanja[] {
   return redovi;
 }
 
-// Vraca spisak gresaka na srpskom. Prazan spisak znaci da je sve u redu.
+
 export function proveri(sva: SvaPitanja): string[] {
   const greske: string[] = [];
 
@@ -221,7 +206,6 @@ export function proveri(sva: SvaPitanja): string[] {
   return Array.from(new Set(greske));
 }
 
-// Cita ono sto je klijent poslao kroz skriveno polje "pitanja".
 export function izJsona(sirovo: string): SvaPitanja | null {
   if (!sirovo) return null;
 
@@ -270,7 +254,7 @@ export function izJsona(sirovo: string): SvaPitanja | null {
   };
 }
 
-// Pretvara redove iz baze u formu, da autor vidi i menja ono sto je vec upisano.
+
 export function izBaze(redovi: PitanjeIzBaze[]): SvaPitanja {
   const sva = prazanNivo();
 

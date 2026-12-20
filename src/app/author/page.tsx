@@ -1,6 +1,3 @@
-// ============================================================
-// PUTANJA U PROJEKTU: src/app/author/page.tsx
-// ============================================================
 import Link from "next/link";
 import { asc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";

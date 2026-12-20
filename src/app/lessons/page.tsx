@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { languages, lessons, progress } from "@/db/schema";
 import { getSessionUser } from "@/lib/session";
 
-// jezik koji je trenutno otvoren; ostali se prikazuju kao "Uskoro"
+
 const DOSTUPAN_JEZIK = "en";
 
 export default async function LekcijePage() {

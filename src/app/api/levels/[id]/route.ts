@@ -1,15 +1,12 @@
-// ============================================================
-// PUTANJA U PROJEKTU: src/app/api/levels/[id]/route.ts
-// ============================================================
+
 import { NextResponse } from "next/server";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { levels, questions } from "@/db/schema";
 import type { QuestionData, QuestionType, QuizQuestion } from "@/lib/quiz";
 
-// GET /api/levels/[id]
-// Vraca nivo i njegova pitanja. Tacni odgovori se salju jer ekran posle svakog
-// pitanja prikazuje resenje; konacni procenat se ipak racuna na serveru.
+
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },

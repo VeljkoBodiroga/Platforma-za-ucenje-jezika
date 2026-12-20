@@ -12,15 +12,14 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
-/* ---------- enumovi ---------- */
 
-// Autor i admin su spojeni u jednu rolu: author menja sav sadrzaj.
+
+
 export const roleEnum = pgEnum("role", ["learner", "author"]);
 
-// Tip pokusaja: kviz ili vezba izgovora.
 export const attemptTypeEnum = pgEnum("attempt_type", ["quiz", "pronunciation"]);
 
-// Tip pitanja u nivou: dopunjavanje, povezivanje, audio, izgovor.
+
 export const questionTypeEnum = pgEnum("question_type", [
   "fill",
   "match",
@@ -28,7 +27,7 @@ export const questionTypeEnum = pgEnum("question_type", [
   "pronounce",
 ]);
 
-/* ---------- languages ---------- */
+
 
 export const languages = pgTable("languages", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -36,7 +35,7 @@ export const languages = pgTable("languages", {
   code: varchar("code", { length: 8 }).notNull().unique(),
 });
 
-/* ---------- users ---------- */
+
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -44,14 +43,14 @@ export const users = pgTable("users", {
   email: varchar("email", { length: 255 }).notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   role: roleEnum("role").notNull().default("learner"),
-  // jezik koji korisnik uci (F8) - moze biti null dok ne izabere
+  
   languageId: uuid("language_id").references(() => languages.id, {
     onDelete: "set null",
   }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-/* ---------- lessons ---------- */
+
 
 export const lessons = pgTable(
   "lessons",
@@ -74,8 +73,7 @@ export const lessons = pgTable(
   ],
 );
 
-/* ---------- levels ---------- */
-// Svaka lekcija ima 5 nivoa, svaki nivo 10 pitanja.
+
 
 export const levels = pgTable(
   "levels",
@@ -94,7 +92,7 @@ export const levels = pgTable(
   ],
 );
 
-/* ---------- words ---------- */
+
 
 export const words = pgTable(
   "words",
@@ -109,8 +107,6 @@ export const words = pgTable(
   },
   (t) => [index("words_lesson_idx").on(t.lessonId)],
 );
-
-/* ---------- questions ---------- */
 
 export const questions = pgTable(
   "questions",
@@ -136,8 +132,7 @@ export const questions = pgTable(
   ],
 );
 
-/* ---------- attempts ---------- */
-// score je PROCENAT tacnosti, 0-100 (F7).
+
 
 export const attempts = pgTable(
   "attempts",
@@ -149,7 +144,7 @@ export const attempts = pgTable(
     lessonId: uuid("lesson_id")
       .notNull()
       .references(() => lessons.id, { onDelete: "cascade" }),
-    // za vezbu izgovora - koja rec je vezbana (F5)
+    
     wordId: uuid("word_id").references(() => words.id, { onDelete: "set null" }),
     type: attemptTypeEnum("type").notNull(),
     score: integer("score").notNull().default(0),
@@ -163,8 +158,7 @@ export const attempts = pgTable(
   ],
 );
 
-/* ---------- level results ---------- */
-// Najbolji procenat po nivou; cuva se samo bolji rezultat.
+
 
 export const levelResults = pgTable(
   "level_results",
@@ -185,7 +179,7 @@ export const levelResults = pgTable(
   ],
 );
 
-/* ---------- progress ---------- */
+
 
 export const progress = pgTable(
   "progress",
@@ -204,8 +198,7 @@ export const progress = pgTable(
   (t) => [unique("progress_user_lesson_unique").on(t.userId, t.lessonId)],
 );
 
-/* ---------- word_progress ---------- */
-// Kartice "znam / ne znam" po reci (F6).
+
 
 export const wordProgress = pgTable(
   "word_progress",
@@ -223,7 +216,7 @@ export const wordProgress = pgTable(
   (t) => [unique("word_progress_user_word_unique").on(t.userId, t.wordId)],
 );
 
-/* ---------- relacije (za db.query.*) ---------- */
+
 
 export const usersRelations = relations(users, ({ one, many }) => ({
   language: one(languages, {

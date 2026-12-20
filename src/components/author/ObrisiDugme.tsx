@@ -1,10 +1,6 @@
-// ============================================================
-// PUTANJA U PROJEKTU: src/components/author/ObrisiDugme.tsx
-// ============================================================
 "use client";
 
-// Dugme za brisanje sa korakom potvrde: prvi klik samo otvori pitanje,
-// tek "Da, obriši" salje formu server akciji.
+
 
 import { useActionState, useState } from "react";
 import { obrisiLekciju, obrisiNivo, type StanjeForme } from "@/lib/author-actions";

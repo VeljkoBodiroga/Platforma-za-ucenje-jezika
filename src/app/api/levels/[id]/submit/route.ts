@@ -1,6 +1,4 @@
-// ============================================================
-// PUTANJA U PROJEKTU: src/app/api/levels/[id]/submit/route.ts
-// ============================================================
+
 
 //istrazi SOLID principe 
 // istrazi grupisanje sql zahteva u transakcije 
@@ -23,8 +21,8 @@ type Body = {
   answers?: { questionId: string; value: AnswerValue }[];
 };
 
-// POST /api/levels/[id]/submit
-// Prima sve odgovore, racuna procenat, cuva najbolji i otkljucava sledeci nivo.
+
+
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -88,7 +86,7 @@ export async function POST(
   const graded = gradeLevel(quizQuestions, body.answers);
   const passed = graded.score >= PASS_PERCENT;
 
-  // najbolji procenat po nivou - upisuje se samo ako je bolji od postojeceg
+
   await db
     .insert(levelResults)
     .values({
@@ -104,7 +102,7 @@ export async function POST(
       },
     });
 
-  // istorija pokusaja (F7)
+  
   await db.insert(attempts).values({
     userId: user.id,
     lessonId: level.lessonId,
@@ -112,7 +110,6 @@ export async function POST(
     score: graded.score,
   });
 
-  // lekcija je zavrsena kad su svi njeni nivoi položeni
   const lessonLevels = await db
     .select({ id: levels.id })
     .from(levels)

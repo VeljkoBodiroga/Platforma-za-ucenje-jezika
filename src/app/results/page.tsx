@@ -7,7 +7,7 @@ import { attempts, languages, levelResults, levels, lessons, progress } from "@/
 import { getSessionUser } from "@/lib/session";
 import { PASS_PERCENT } from "@/lib/quiz";
 
-// Datum kao 19.12.2026. (uvek po vremenu u Beogradu, da se ne pomeri za dan)
+
 function formatDatum(datum: Date) {
   return new Intl.DateTimeFormat("sr-RS", {
     day: "2-digit",
@@ -20,12 +20,12 @@ function formatDatum(datum: Date) {
 export default async function RezultatiPage() {
   const user = await getSessionUser();
 
-  // Rezultati imaju smisla samo za prijavljenog korisnika.
+  
   if (!user) {
     redirect("/login");
   }
 
-  // 1) sve lekcije, sa imenom jezika
+ 
   const sveLekcije = await db
     .select({
       id: lessons.id,
@@ -38,7 +38,6 @@ export default async function RezultatiPage() {
     .innerJoin(languages, eq(lessons.languageId, languages.id))
     .orderBy(asc(lessons.createdAt));
 
-  // 2) svi nivoi svih lekcija
   const sviNivoi = await db
     .select({
       id: levels.id,
@@ -49,7 +48,7 @@ export default async function RezultatiPage() {
     .from(levels)
     .orderBy(asc(levels.lessonId), asc(levels.position));
 
-  // 3) najbolji procenat ovog korisnika po nivou
+  
   const rezultati = await db
     .select({
       levelId: levelResults.levelId,
@@ -59,13 +58,13 @@ export default async function RezultatiPage() {
     .from(levelResults)
     .where(eq(levelResults.userId, user.id));
 
-  // 4) koje lekcije su zavrsene (svi nivoi polozeni)
+ 
   const zavrsene = await db
     .select({ lessonId: progress.lessonId, completed: progress.completed })
     .from(progress)
     .where(eq(progress.userId, user.id));
 
-  // 5) istorija pokusaja, najnoviji prvi
+ 
   const pokusaji = await db
     .select({
       id: attempts.id,

@@ -1,6 +1,4 @@
-// ============================================================
-// PUTANJA U PROJEKTU: src/lib/session.ts
-// ============================================================
+
 import { cookies } from "next/headers";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -15,7 +13,7 @@ export type SessionUser = {
   role: "learner" | "author";
 };
 
-// Vraca prijavljenog korisnika ili null. Ne baca gresku ako cookie nema ili je istekao.
+// ili prijavljeni korisnika ili null
 export async function getSessionUser(): Promise<SessionUser | null> {
   await connection();
   

@@ -1,6 +1,4 @@
-// ============================================================
-// PUTANJA U PROJEKTU: src/components/QuizRunner.tsx
-// ============================================================
+
 "use client";
 
 import Link from "next/link";

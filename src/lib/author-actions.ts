@@ -1,11 +1,8 @@
-// ============================================================
-// PUTANJA U PROJEKTU: src/lib/author-actions.ts
-// ============================================================
+
 "use server";
 
-// Server akcije autorovog toka: nova lekcija, novi nivo, cuvanje 10 pitanja,
-// brisanje nivoa i brisanje lekcije.
-// Forme ih zovu direktno (useActionState), bez fetch-a.
+
+// forme ih zovu direktno (useActionState), bez fetch-a.
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -67,7 +64,7 @@ export async function napraviLekciju(
   revalidatePath("/author");
   revalidatePath("/lessons");
 
-  // prazna stranica nove lekcije, tu se dodaju nivoi
+
   redirect("/author/lessons/" + lekcija.id);
 }
 
@@ -109,7 +106,7 @@ export async function napraviNivo(
   revalidatePath("/author/lessons/" + lessonId);
   revalidatePath("/lessons/" + lessonId);
 
-  // odmah se otvara stranica za 10 pitanja tog nivoa
+  
   redirect("/author/lessons/" + lessonId + "/levels/" + nivo.id);
 }
 
@@ -136,7 +133,7 @@ export async function sacuvajPitanja(
     return { greska: greske.slice(0, 6).join(" ") };
   }
 
-  // nivo mora pripadati bas ovoj lekciji
+ 
   const [nivo] = await db
     .select({ id: levels.id })
     .from(levels)
@@ -155,7 +152,7 @@ export async function sacuvajPitanja(
     position: indeks,
   }));
 
-  // stara pitanja nivoa se brisu i upisuju nova, sve u jednoj transakciji
+
   await db.transaction(async (tx) => {
     await tx.delete(questions).where(eq(questions.levelId, levelId));
     await tx.insert(questions).values(redovi);
@@ -169,8 +166,6 @@ export async function sacuvajPitanja(
   redirect("/author/lessons/" + lessonId + "/levels/" + levelId + "?sacuvano=1");
 }
 
-// Brise jedan nivo i sve sto visi o njemu: pitanja tog nivoa i rezultate ucenika.
-// Sme samo autor koji je napravio lekciju kojoj nivo pripada.
 export async function obrisiNivo(
   _prethodno: StanjeForme,
   forma: FormData,
@@ -183,7 +178,6 @@ export async function obrisiNivo(
 
   if (!lessonId || !levelId) return { greska: "Nedostaje lekcija ili nivo." };
 
-  // nivo mora pripadati bas ovoj lekciji, a lekcija bas ovom autoru
   const [nivo] = await db
     .select({ id: levels.id, lessonId: levels.lessonId, autorId: lessons.authorId })
     .from(levels)
@@ -196,12 +190,12 @@ export async function obrisiNivo(
   }
 
   await db.transaction(async (tx) => {
-    // redom: rezultati ucenika -> pitanja -> sam nivo
+  
     await tx.delete(levelResults).where(eq(levelResults.levelId, levelId));
     await tx.delete(questions).where(eq(questions.levelId, levelId));
     await tx.delete(levels).where(eq(levels.id, levelId));
 
-    // ostali nivoi se prenumerisu da redosled ostane 1, 2, 3...
+   
     const ostali = await tx
       .select({ id: levels.id, position: levels.position })
       .from(levels)
@@ -226,8 +220,6 @@ export async function obrisiNivo(
   redirect("/author/lessons/" + lessonId);
 }
 
-// Brise celu lekciju sa svim zavisnim redovima.
-// Sme samo autor koji je tu lekciju napravio (lessons.authorId).
 export async function obrisiLekciju(
   _prethodno: StanjeForme,
   forma: FormData,
@@ -249,7 +241,7 @@ export async function obrisiLekciju(
   }
 
   await db.transaction(async (tx) => {
-    // rezultati po nivoima
+    
     const nivoi = await tx
       .select({ id: levels.id })
       .from(levels)
@@ -264,7 +256,7 @@ export async function obrisiLekciju(
       );
     }
 
-    // kartice "znam / ne znam" po recima lekcije
+
     const reci = await tx
       .select({ id: words.id })
       .from(words)
@@ -279,7 +271,6 @@ export async function obrisiLekciju(
       );
     }
 
-    // redom: pitanja, pokusaji, napredak, nivoi, reci, sama lekcija
     await tx.delete(questions).where(eq(questions.lessonId, lessonId));
     await tx.delete(attempts).where(eq(attempts.lessonId, lessonId));
     await tx.delete(progress).where(eq(progress.lessonId, lessonId));

@@ -1,6 +1,4 @@
-// ============================================================
-// PUTANJA U PROJEKTU: src/components/questions/FillBlank.tsx
-// ============================================================
+
 "use client";
 
 import type { AnswerValue, QuizQuestion } from "@/lib/quiz";

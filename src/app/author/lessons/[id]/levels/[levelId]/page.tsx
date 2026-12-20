@@ -1,6 +1,3 @@
-// ============================================================
-// PUTANJA U PROJEKTU: src/app/author/lessons/[id]/levels/[levelId]/page.tsx
-// ============================================================
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, asc, eq } from "drizzle-orm";

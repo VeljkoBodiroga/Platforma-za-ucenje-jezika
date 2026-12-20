@@ -1,6 +1,3 @@
-// ============================================================
-// PUTANJA U PROJEKTU: src/components/questions/Matching.tsx
-// ============================================================
 "use client";
 
 import { useMemo, useState } from "react";
@@ -13,7 +10,7 @@ type Props = {
   disabled: boolean;
 };
 
-// Leva kolona je uvek u istom redu, desna se mesa pri svakom prikazu.
+//desna se mesa pri svakom prikazu
 function shuffle(list: string[], seed: string): string[] {
   const copy = [...list];
   let hash = 0;

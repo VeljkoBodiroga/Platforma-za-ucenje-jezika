@@ -1,10 +1,3 @@
-// ============================================================
-// PUTANJA U PROJEKTU: src/lib/quiz.ts
-// ============================================================
-// Zajednicka logika za proveru odgovora. Koriste je i klijent (povratna informacija
-// posle svakog pitanja) i server (konacni procenat koji se cuva u level_results).
-
-
 
 export type QuestionType = "fill" | "match" | "audio" | "pronounce";
 
@@ -37,7 +30,7 @@ export type AnswerValue = string | string[] | null;
 
 export const PASS_PERCENT = 75;
 
-// mala slova, bez dijakritika, bez interpunkcije, bez viska razmaka
+
 export function normalize(value: string): string {
   return value
     .toLowerCase()
@@ -61,7 +54,7 @@ function toWords(value: string): string[] {
   return normalized.length > 0 ? normalized.split(" ") : [];
 }
 
-// za izgovor: prihvatamo i ako je prepoznato skoro sve (govor retko vrati bas isto)
+
 export function similarity(expected: string, given: string): number {
   const expectedWords = toWords(expected);
   const givenWords = toWords(given);
@@ -102,7 +95,7 @@ export function isCorrect(question: QuizQuestion, value: AnswerValue): boolean {
   }
 
   if (question.type === "audio") {
-    // klijent salje redne brojeve izabranih reci (da bi se ista rec mogla ponoviti)
+   
     const tokens = question.data.tokens ?? (question.data.sentence ?? "").split(" ");
     const given = Array.isArray(value)
       ? value.map((index) => tokens[Number(index)] ?? "").join(" ")

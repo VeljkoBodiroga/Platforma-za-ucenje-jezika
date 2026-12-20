@@ -1,6 +1,4 @@
-// ============================================================
-// PUTANJA U PROJEKTU: src/components/author/NovaLekcijaForma.tsx
-// ============================================================
+
 "use client";
 
 import { useActionState } from "react";
