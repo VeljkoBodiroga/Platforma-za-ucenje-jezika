@@ -103,7 +103,7 @@ export const words = pgTable(
       .references(() => lessons.id, { onDelete: "cascade" }),
     term: varchar("term", { length: 120 }).notNull(),
     translation: varchar("translation", { length: 160 }).notNull(),
-    audioUrl: text("audio_url"),
+    
   },
   (t) => [index("words_lesson_idx").on(t.lessonId)],
 );
@@ -149,7 +149,7 @@ export const attempts = pgTable(
     type: attemptTypeEnum("type").notNull(),
     score: integer("score").notNull().default(0),
 
-    recognizedText: text("recognized_text"),
+    
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
